@@ -1,1 +1,119 @@
 @import "tailwindcss";
+
+@theme inline {
+  --font-serif: var(--font-cormorant), Georgia, serif;
+  --font-sans: var(--font-jakarta), system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html {
+    background-color: #050505;
+    color: #E5E4E2;
+  }
+
+  ::selection {
+    background-color: #8A0F19;
+    color: #E5E4E2;
+  }
+}
+
+@layer utilities {
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .gold-dust-hover {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .gold-dust-text {
+    background: linear-gradient(
+      115deg,
+      #E5E4E2 0%,
+      #E5E4E2 32%,
+      #dcc57b 48%,
+      #B76E79 56%,
+      #E5E4E2 72%,
+      #E5E4E2 100%
+    );
+    background-size: 260% auto;
+    background-position: 100% center;
+    -webkit-text-fill-color: transparent;
+    -webkit-background-clip: text;
+    background-clip: text;
+    transition: background-position 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .gold-dust-hover:hover .gold-dust-text,
+  .gold-dust-hover:focus-visible .gold-dust-text {
+    animation: gold-text-shine 2.4s linear infinite;
+  }
+
+  @keyframes gold-text-shine {
+    0% {
+      background-position: 100% center;
+    }
+    100% {
+      background-position: -160% center;
+    }
+  }
+
+  .gold-dust-hover::before,
+  .gold-dust-hover::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    transition: opacity 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    opacity: 0;
+  }
+
+  .gold-dust-hover::before {
+    border: 1px solid transparent;
+    background: radial-gradient(
+      circle at 50% 50%,
+      rgba(220, 197, 123, 0.75) 0%,
+      rgba(183, 110, 121, 0.35) 55%,
+      transparent 80%
+    ) border-box;
+    -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    z-index: 1;
+  }
+
+  .gold-dust-hover::after {
+    background-image:
+      radial-gradient(1px 1px at 14% 26%, rgba(220, 197, 123, 0.9) 100%, transparent),
+      radial-gradient(1.5px 1.5px at 48% 14%, rgba(229, 228, 226, 0.85) 100%, transparent),
+      radial-gradient(1.5px 1.5px at 84% 36%, rgba(220, 197, 123, 0.9) 100%, transparent),
+      radial-gradient(1px 1px at 72% 80%, rgba(183, 110, 121, 0.9) 100%, transparent),
+      radial-gradient(1.5px 1.5px at 22% 76%, rgba(220, 197, 123, 0.85) 100%, transparent),
+      radial-gradient(1px 1px at 46% 56%, rgba(229, 228, 226, 0.7) 100%, transparent);
+    background-size: 140% 140%;
+    z-index: 2;
+    mix-blend-mode: screen;
+  }
+
+  .gold-dust-hover:hover::before,
+  .gold-dust-hover:focus-visible::before {
+    opacity: 1;
+  }
+
+  .gold-dust-hover:hover::after,
+  .gold-dust-hover:focus-visible::after {
+    opacity: 0.9;
+    animation: gold-dust-particles 2.2s ease-in-out infinite alternate;
+  }
+
+  @keyframes gold-dust-particles {
+    0% {
+      background-position: 0% 0%, 0% 0%, 0% 0%, 0% 0%, 0% 0%, 0% 0%;
+    }
+    100% {
+      background-position: 8px -6px, -6px 8px, 6px 6px, -8px -4px, 4px -8px, -4px 4px;
+    }
+  }
+}

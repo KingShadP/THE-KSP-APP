@@ -1,9 +1,11 @@
 'use client';
 
 import { useState } from 'react';
+import Image from 'next/image';
 import { motion, AnimatePresence } from 'motion/react';
+import { useAudio } from './AudioProvider';
 
-interface philosophySection {
+interface PhilosophySection {
   id: string;
   tag: string;
   title: string;
@@ -14,249 +16,304 @@ interface philosophySection {
   metadata: { label: string; value: string }[];
 }
 
-const PHILOSOPHIES: philosophySection[] = [
+const PHILOSOPHIES: PhilosophySection[] = [
   {
-    id: "01",
-    tag: "PSYCHOLOGICAL ENGINE",
-    title: "The Divine",
-    italicTitle: "Duality",
-    summary: "The internal tension between raw, architectural sovereignty and the fractured human cost of the crown.",
-    philosophy: "At the heart of KingShadP lies the balance between the 'Creator' (unyielding command, absolute architectural layout of the self) and the 'Create' (vulnerability, fracture, the heavy price paid in solitude for greatness). This tension creates gravity; it constructs an atmospheric, cinematic scene out of ordinary experience, forcing onlookers into a state of quiet reflection.",
-    example: "Woven into the lining of each 'Obsidian Mantle' is a quiet, concealed thread of crimson silk—a physical metaphor representing the hidden human pulse beneath the rigid, defensive black outer coat.",
+    id: '01',
+    tag: 'Psychological Engine',
+    title: 'The Divine',
+    italicTitle: 'Duality',
+    summary:
+      'The internal tension between architectural sovereignty and the human cost of wearing the crown.',
+    philosophy:
+      'At the center of KingShadP sits the balance between the Creator—unyielding command and self-architecture—and the Create—vulnerability, fracture, and the private weight carried in solitude. That tension generates gravity, turning disciplined restraint into an unforgettable presence.',
+    example:
+      'Concealed inside the Obsidian Mantle is a single line of oxblood crimson silk—an unseen pulse beneath rigid black wool.',
     metadata: [
-      { label: "Sovereignty Vector", value: "Creator // Create" },
-      { label: "Behavioral State", value: "Calm Dominance" },
-      { label: "Atmosphere Index", value: "94.8% Absolutism" }
-    ]
+      { label: 'Sovereignty Axis', value: 'Creator · Create' },
+      { label: 'Behavioral Tone', value: 'Calm Dominance' },
+      { label: 'Proportional Rule', value: '60% Negative Space' },
+    ],
   },
   {
-    id: "02",
-    tag: "SYMBOLIC HIERARCHY",
-    title: "The Totems of",
-    italicTitle: "Sovereignty",
-    summary: "Three core identifiers that bridge physical reality and eternal myth.",
-    philosophy: "Symbols are not treated as promotional branding. They are sacred sigils representing structural authority: the 'Giragon' (the crowned guardian, embodying ancient, fire-tempered intelligence), the 'SP Crest' (the gothic house seal, pressed cleanly into wax and velvet to validate elite lineage), and the Serif 'Wordmark' (the clean declaration of identity itself, printed under generous negative space).",
-    example: "The SP Crest is never embroidered in loud textures; it is hand-stamped on heavy card stock or pressed meticulously on metallic details, maintaining a disciplined distance.",
+    id: '02',
+    tag: 'Symbolic Hierarchy',
+    title: 'The Totems of',
+    italicTitle: 'Sovereignty',
+    summary: 'Three locked identifiers bridging physical craft and permanent mythology.',
+    philosophy:
+      'Symbols are never treated as promotional decoration. They are structural seals: the Giragon (guardian totem in bronze and silver), the SP Crest (intertwined S and P beneath the crown, pressed into metal and wax), and the serif Wordmark reserved for formal declarations.',
+    example:
+      'The SP Crest is never printed in loud textures; it is deep-stamped into card stock or cast in brushed rose-gold hardware.',
     metadata: [
-      { label: "Eternal Totem", value: "The Giragon" },
-      { label: "House Flagship", value: "The SP Monogram" },
-      { label: "Typographic Rule", value: "Canela-Style Serif" }
-    ]
+      { label: 'Eternal Totem', value: 'The Giragon' },
+      { label: 'House Seal', value: 'SP Monogram Crest' },
+      { label: 'Display Voice', value: 'Editorial Serif' },
+    ],
   },
   {
-    id: "03",
-    tag: "SCARCITY PROTOCOL",
-    title: "The Architecture of",
-    italicTitle: "Permanence",
-    summary: "Rejecting modern transient consumption to forge rare, heirloom relics.",
-    philosophy: "We reject the desperate, high-volume production of fast sportswear and retail. What of ours exists in the world belongs strictly to an elite vault. scrupulous rules dictate that no primary relic collection exceed fifteen wearable artifacts. Every detail is strictly governed using Florentine oxidation and Kyoto indigo base-dyeing, designed to be inherited rather than consumed.",
-    example: "Each piece is coupled with a unique generated serial number and registered in the immutable ledger, creating a physical anchor of scarcity.",
+    id: '03',
+    tag: 'Scarcity Protocol',
+    title: 'Architecture of',
+    italicTitle: 'Permanence',
+    summary: 'Rejecting disposable cycles to forge numbered, heirloom artifacts.',
+    philosophy:
+      'What exists in this house belongs to a closed vault rather than mass retail. Primary relic releases are strictly capped at fifteen numbered pieces, finished using forty-bath Kyoto indigo dyeing and flame-tempered hardware built to age over decades.',
+    example:
+      'Every issued artifact receives a cryptographic provenance serial tied directly to its archival ledger entry.',
     metadata: [
-      { label: "Collection Cap", value: "15 Artifacts Max" },
-      { label: "Materials Base", value: "Kyoto Indigo / Pine Sap" },
-      { label: "Persistence Rating", value: "Generational Heirloom" }
-    ]
+      { label: 'Primary Cap', value: '15 Pieces Max' },
+      { label: 'Textile Base', value: 'Kyoto Indigo & Pine Cure' },
+      { label: 'Longevity', value: 'Generational Heirloom' },
+    ],
   },
   {
-    id: "04",
-    tag: "AESTHETIC SANCTUM",
-    title: "Tactile Dark",
-    italicTitle: "Luxury",
-    summary: "A monochromatic landscape carved from shadow, platinum, and blood crimson.",
-    philosophy: "The visual language does not request attention—it bends light to command it. We employ Void Black (#050505) as our structural canvas, Polished Platinum as the highlight, Oxblood Crimson (#5E0008) as the vital organic pulse, and Muted Gold as the ancient crowning metal. Glitch or glowing elements are restricted to thin sensory seasoning beneath flat, tactile physical marble.",
-    example: "Our public gallery utilizes razor-sharp 0px borders and extreme negative space, creating an architecture that feels like walking through a private midnight cathedral.",
+    id: '04',
+    tag: 'Visual Sanctum',
+    title: 'Tactile Dark',
+    italicTitle: 'Luxury',
+    summary: 'A restrained universe sculpted from obsidian, rose gold, and oxblood crimson.',
+    philosophy:
+      'The aesthetic never begs for attention; it controls light. Void Black grounds the room, Platinum sharpens the linework, Oxblood Crimson supplies organic tension, and Rose Gold anchors every metallic reflection. Digital motion acts strictly as quiet seasoning.',
+    example:
+      'Zero-radius architectural framing and generous margins turn each screen into a dimly lit private gallery.',
     metadata: [
-      { label: "Primary Canvas", value: "The Black Void (#050505)" },
-      { label: "Highlight Tone", value: "Platinum & Muted Gold" },
-      { label: "Interaction Model", value: "Unhurried Reveal (500ms+)" }
-    ]
-  }
+      { label: 'Foundation Canvas', value: 'Void Black (#050505)' },
+      { label: 'Metallic Highlights', value: 'Rose Gold & Platinum' },
+      { label: 'Motion Cadence', value: 'Unhurried Inertial' },
+    ],
+  },
 ];
 
 export function Philosophy() {
   const [activeTab, setActiveTab] = useState<number>(0);
   const [interactiveMode, setInteractiveMode] = useState<'creator' | 'create'>('creator');
+  const { playPulse } = useAudio();
 
   return (
-    <section className="relative w-full bg-[#050505] py-32 md:py-48 z-20 overflow-hidden border-t border-[#E5E4E2]/10">
-      
-      {/* Decorative background grid line */}
-      <div className="absolute top-0 right-1/4 bottom-0 w-px bg-gradient-to-b from-[#E5E4E2]/5 via-transparent to-[#E5E4E2]/5 pointer-events-none" />
-
-      <div className="max-w-[1600px] mx-auto px-6 md:px-12 lg:px-24">
-        
-        {/* Header Section */}
-        <div className="mb-24 md:mb-32">
-          <span className="font-mono text-[10px] uppercase tracking-[0.5em] text-[#93000a] block mb-6">
-            EDUCATION // PERSPECTIVE
-          </span>
-          <h2 className="font-serif text-5xl md:text-7xl lg:text-8xl tracking-tight text-[#E5E4E2] uppercase leading-none">
-            The Codex <br />
-            <span className="italic font-light text-[#dcc57b]">Of The Verse</span>
-          </h2>
-          <p className="mt-8 font-mono text-[9px] uppercase tracking-[0.3em] text-[#E5E4E2]/40 max-w-md">
-            [ A pedagogical breakdown of the psychological parameters and visual guidelines that define current house operations. ]
+    <section
+      id="codex"
+      className="relative w-full bg-transparent py-28 md:py-44 z-20 overflow-hidden border-t border-[#E5E4E2]/10"
+    >
+      <div className="max-w-[1440px] mx-auto px-6 md:px-12 lg:px-20">
+        {/* Header */}
+        <div className="mb-20 md:mb-28 flex flex-col md:flex-row md:items-end justify-between gap-8">
+          <div>
+            <span className="font-mono text-[11px] uppercase tracking-[0.38em] text-[#B76E79] block mb-5">
+              Chapter IV · The Codex
+            </span>
+            <h2 className="font-serif text-5xl md:text-7xl tracking-tight text-[#E5E4E2] leading-[0.96] text-balance">
+              Codex of <span className="italic font-light text-[#dcc57b]">the Verse</span>
+            </h2>
+          </div>
+          <p className="font-sans text-sm text-[#E5E4E2]/60 max-w-md md:text-right leading-relaxed font-light">
+            The psychological principles, symbolic hierarchy, and material rules governing every release from the house.
           </p>
         </div>
 
-        {/* Philosophy Main Interactive Container */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-16 lg:gap-24 items-start relative z-10">
-          
-          {/* Left Column: Navigation Tabs & Stats (4 Cols) */}
-          <div className="lg:col-span-4 flex flex-col gap-12 border-l border-[#E5E4E2]/10 pl-6 md:pl-8">
-            <span className="font-mono text-[9px] uppercase tracking-[0.4em] text-[#E5E4E2]/30 block pb-4 border-b border-[#E5E4E2]/5">
-              The Doctrines
+        {/* Main Interactive Monograph */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
+          {/* Left Navigation Column */}
+          <div className="lg:col-span-4 flex flex-col gap-4 border-t border-[#E5E4E2]/15 pt-6">
+            <span className="font-mono text-[10px] uppercase tracking-[0.3em] text-[#E5E4E2]/40 mb-2">
+              Doctrines
             </span>
-            <div className="flex flex-col gap-6">
-              {PHILOSOPHIES.map((item, idx) => (
+
+            {PHILOSOPHIES.map((item, idx) => {
+              const active = activeTab === idx;
+              return (
                 <button
                   key={item.id}
-                  onClick={() => setActiveTab(idx)}
-                  data-cursor="pointer"
-                  className="group text-left flex flex-col items-start gap-2 cursor-none focus:outline-none"
+                  type="button"
+                  onClick={() => {
+                    playPulse();
+                    setActiveTab(idx);
+                  }}
+                  className={`group text-left p-5 border transition-all duration-300 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#dcc57b] ${
+                    active
+                      ? 'border-[#dcc57b]/45 bg-[#0a0a0a]/90'
+                      : 'border-[#E5E4E2]/10 bg-transparent hover:border-[#E5E4E2]/25'
+                  }`}
                 >
-                  <div className="flex items-center gap-3">
-                    <span className={`font-mono text-[9px] transition-colors ${activeTab === idx ? 'text-[#93000a]' : 'text-[#E5E4E2]/20'}`}>
+                  <div className="flex items-center gap-3 mb-2">
+                    <span
+                      className={`font-mono text-[11px] tabular-nums ${
+                        active ? 'text-[#dcc57b]' : 'text-[#E5E4E2]/35'
+                      }`}
+                    >
                       {item.id}
                     </span>
-                    <span className={`font-mono text-[9px] uppercase tracking-[0.25em] transition-colors ${activeTab === idx ? 'text-[#dcc57b]' : 'text-[#E5E4E2]/40 group-hover:text-[#E5E4E2]/70'}`}>
+                    <span className="text-[#E5E4E2]/20" aria-hidden="true">
+                      ·
+                    </span>
+                    <span
+                      className={`font-mono text-[10px] uppercase tracking-[0.22em] ${
+                        active ? 'text-[#B76E79]' : 'text-[#E5E4E2]/45 group-hover:text-[#E5E4E2]/70'
+                      }`}
+                    >
                       {item.tag}
                     </span>
                   </div>
-                  <span className={`font-serif text-xl md:text-2xl tracking-normal transition-colors pb-1 ${activeTab === idx ? 'text-[#E5E4E2] border-b border-[#93000a]' : 'text-[#E5E4E2]/50 group-hover:text-[#E5E4E2]/80'}`}>
-                    {item.title} <span className="italic">{item.italicTitle}</span>
+                  <span
+                    className={`block font-serif text-2xl transition-colors ${
+                      active ? 'text-[#E5E4E2]' : 'text-[#E5E4E2]/60 group-hover:text-[#E5E4E2]'
+                    }`}
+                  >
+                    {item.title} <span className="italic font-light">{item.italicTitle}</span>
                   </span>
                 </button>
-              ))}
-            </div>
-
-            {/* Micro details panel */}
-            <div className="pt-8 border-t border-[#E5E4E2]/10 flex flex-col gap-4">
-              <span className="font-mono text-[8px] uppercase tracking-[0.3em] text-[#E5E4E2]/30">SYSTEM LOGS</span>
-              <div className="flex items-center justify-between text-[9px] font-mono uppercase text-[#E5E4E2]/50">
-                <span>Core Status</span>
-                <span className="text-[#93000a] animate-pulse">● online</span>
-              </div>
-              <div className="flex items-center justify-between text-[9px] font-mono uppercase text-[#E5E4E2]/50">
-                <span>Codifed By</span>
-                <span className="text-[#dcc57b]">Ksp Cult</span>
-              </div>
-            </div>
+              );
+            })}
           </div>
 
-          {/* Right Column: Exhibit Block (8 Cols) */}
+          {/* Right Exhibit Column */}
           <div className="lg:col-span-8">
             <AnimatePresence mode="wait">
               <motion.div
                 key={activeTab}
-                initial={{ opacity: 0, x: 20 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -20 }}
-                transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-                className="flex flex-col gap-12 bg-[#0a0a0a]/30 border border-[#E5E4E2]/10 p-8 md:p-16 relative"
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -14 }}
+                transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+                className="flex flex-col gap-10 bg-[#080808]/90 backdrop-blur-md border border-[#E5E4E2]/12 p-8 md:p-14 relative"
               >
-                {/* Visual framing brackets */}
-                <div className="absolute top-0 left-0 w-3 h-3 border-t border-l border-[#93000a]" />
-                <div className="absolute top-0 right-0 w-3 h-3 border-t border-r border-[#93000a]" />
-                <div className="absolute bottom-0 left-0 w-3 h-3 border-b border-l border-[#93000a]" />
-                <div className="absolute bottom-0 right-0 w-3 h-3 border-b border-r border-[#93000a]" />
+                {/* Hairline corner accents */}
+                <div className="absolute top-0 left-0 w-3 h-3 border-t border-l border-[#dcc57b]/60 pointer-events-none" />
+                <div className="absolute top-0 right-0 w-3 h-3 border-t border-r border-[#dcc57b]/60 pointer-events-none" />
+                <div className="absolute bottom-0 left-0 w-3 h-3 border-b border-l border-[#dcc57b]/60 pointer-events-none" />
+                <div className="absolute bottom-0 right-0 w-3 h-3 border-b border-r border-[#dcc57b]/60 pointer-events-none" />
 
-                {/* Tag & index */}
-                <div className="flex justify-between items-center text-xs">
-                  <span className="font-mono text-[9px] uppercase tracking-[0.4em] text-[#93000a]">
-                    DOC // {PHILOSOPHIES[activeTab].id}
+                <div className="flex flex-wrap justify-between items-center gap-3 pb-5 border-b border-[#E5E4E2]/10">
+                  <span className="font-mono text-[11px] uppercase tracking-[0.28em] text-[#B76E79] tabular-nums">
+                    Doctrine {PHILOSOPHIES[activeTab].id}
                   </span>
-                  <span className="font-mono text-[9px] uppercase tracking-[0.25em] text-[#E5E4E2]/30">
+                  <span className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#E5E4E2]/45">
                     {PHILOSOPHIES[activeTab].tag}
                   </span>
                 </div>
 
-                {/* Elaborate description */}
-                <div className="flex flex-col gap-6">
-                  <h3 className="font-serif text-3xl md:text-5xl uppercase tracking-tighter text-[#E5E4E2] leading-tight">
-                    {PHILOSOPHIES[activeTab].title} <span className="italic text-[#dcc57b]">{PHILOSOPHIES[activeTab].italicTitle}</span>
+                <div className="flex flex-col gap-5">
+                  <h3 className="font-serif text-3xl md:text-5xl tracking-tight text-[#E5E4E2] leading-tight">
+                    {PHILOSOPHIES[activeTab].title}{' '}
+                    <span className="italic font-light text-[#dcc57b]">
+                      {PHILOSOPHIES[activeTab].italicTitle}
+                    </span>
                   </h3>
-                  
-                  <blockquote className="font-serif italic text-lg md:text-xl text-[#E5E4E2]/80 border-l border-[#93000a] pl-6 py-1 leading-relaxed">
-                    &ldquo;{PHILOSOPHIES[activeTab].summary}&rdquo;
-                  </blockquote>
 
-                  <p className="font-sans text-sm md:text-base font-light leading-relaxed text-[#E5E4E2]/60 mt-4">
+                  <p className="font-serif italic text-lg md:text-xl text-[#E5E4E2]/85 py-4 border-y border-[#E5E4E2]/10 leading-relaxed">
+                    &ldquo;{PHILOSOPHIES[activeTab].summary}&rdquo;
+                  </p>
+
+                  <p className="font-sans text-sm md:text-[15px] font-light leading-relaxed text-[#E5E4E2]/70 max-w-2xl">
                     {PHILOSOPHIES[activeTab].philosophy}
                   </p>
                 </div>
 
-                {/* Operational Exhibit example */}
-                <div className="bg-[#050505]/80 border border-[#E5E4E2]/5 p-6 md:p-8">
-                  <span className="font-mono text-[8px] uppercase tracking-[0.3em] text-[#dcc57b] block mb-3">CONCRETE EVIDENCE</span>
-                  <p className="font-sans text-xs md:text-sm font-light leading-relaxed text-[#E5E4E2]/80">
-                    <strong className="text-[#E5E4E2] font-normal">Tactile Manifestation:</strong> {PHILOSOPHIES[activeTab].example}
+                {/* Tactile Manifestation & Interactive Plates */}
+                <div className="bg-[#050505]/90 border border-[#E5E4E2]/10 p-6 md:p-8">
+                  <span className="font-mono text-[10px] uppercase tracking-[0.26em] text-[#dcc57b] block mb-3">
+                    Tactile Manifestation
+                  </span>
+                  <p className="font-sans text-sm font-light leading-relaxed text-[#E5E4E2]/80">
+                    {PHILOSOPHIES[activeTab].example}
                   </p>
 
-                  {/* Exhibit interactive element for active tab 0 (Duality Engine) */}
                   {activeTab === 0 && (
                     <div className="mt-8 pt-6 border-t border-[#E5E4E2]/10">
-                      <span className="font-mono text-[8px] uppercase tracking-[0.3em] text-[#93000a] block mb-4">INTERACTIVE ENGINE</span>
-                      <div className="flex gap-4">
+                      <span className="font-mono text-[10px] uppercase tracking-[0.26em] text-[#B76E79] block mb-4">
+                        Interactive Duality Lens
+                      </span>
+                      <div className="flex gap-3">
                         <button
-                          onClick={() => setInteractiveMode('creator')}
-                          data-cursor="pointer"
-                          className={`flex-1 font-mono text-[9px] uppercase tracking-[0.2em] py-3 text-center border transition-all cursor-none ${interactiveMode === 'creator' ? 'bg-[#93000a] border-[#93000a] text-white' : 'border-[#E5E4E2]/15 text-[#E5E4E2]/40 hover:text-[#E5E4E2]'}`}
+                          type="button"
+                          onClick={() => {
+                            playPulse();
+                            setInteractiveMode('creator');
+                          }}
+                          className={`flex-1 font-mono text-xs uppercase tracking-[0.2em] py-3 text-center border transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#dcc57b] ${
+                            interactiveMode === 'creator'
+                              ? 'bg-[#E5E4E2] border-[#E5E4E2] text-[#050505] font-medium'
+                              : 'border-[#E5E4E2]/15 text-[#E5E4E2]/55 hover:text-[#E5E4E2]'
+                          }`}
                         >
                           The Creator
                         </button>
                         <button
-                          onClick={() => setInteractiveMode('create')}
-                          data-cursor="pointer"
-                          className={`flex-1 font-mono text-[9px] uppercase tracking-[0.2em] py-3 text-center border transition-all cursor-none ${interactiveMode === 'create' ? 'bg-[#5E0008] border-[#5E0008] text-white' : 'border-[#E5E4E2]/15 text-[#E5E4E2]/40 hover:text-[#E5E4E2]'}`}
+                          type="button"
+                          onClick={() => {
+                            playPulse();
+                            setInteractiveMode('create');
+                          }}
+                          className={`flex-1 font-mono text-xs uppercase tracking-[0.2em] py-3 text-center border transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#dcc57b] ${
+                            interactiveMode === 'create'
+                              ? 'bg-[#8A0F19] border-[#8A0F19] text-[#E5E4E2] font-medium'
+                              : 'border-[#E5E4E2]/15 text-[#E5E4E2]/55 hover:text-[#E5E4E2]'
+                          }`}
                         >
                           The Create
                         </button>
                       </div>
-                      <div className="mt-4 p-4 min-h-[60px] bg-[#0c0c0c] border border-[#E5E4E2]/5 text-[11px] font-sans text-[#E5E4E2]/60 italic">
-                        {interactiveMode === 'creator' 
-                          ? '"I don’t cater, I’m the creator that makes your life greater." — Representing the unyielding structural will, casting towering silhouettes of monolithic intention.' 
-                          : '"Look at what I constructed, and look at how it consumes me." — The delicate human cost underneath. Standing alone on the empty podium after the fire dies down.'
-                        }
+                      <div className="mt-4 p-5 bg-[#0a0a0a] border border-[#E5E4E2]/10 text-sm font-serif italic text-[#E5E4E2]/80 leading-relaxed">
+                        {interactiveMode === 'creator'
+                          ? '“I do not cater—I construct the standard.” The unyielding architectural will casting silhouettes of quiet authority.'
+                          : '“Look at what was constructed, and feel the stillness required to sustain it.” The human fracture carried beneath the armor.'}
                       </div>
                     </div>
                   )}
 
-                  {/* Exhibit interactive element for active tab 1 (Trinity of Symbols) */}
                   {activeTab === 1 && (
-                    <div className="mt-8 pt-6 border-t border-[#E5E4E2]/10 grid grid-cols-3 gap-3">
-                      <div className="border border-[#E5E4E2]/5 p-3 text-center">
-                        <span className="block font-serif text-lg text-[#dcc57b]">The Giragon</span>
-                        <span className="block font-mono text-[7px] text-[#E5E4E2]/30 mt-1">THE GUARDIAN</span>
+                    <div className="mt-8 pt-6 border-t border-[#E5E4E2]/10 grid grid-cols-1 sm:grid-cols-3 gap-4">
+                      <div className="border border-[#E5E4E2]/10 bg-[#080808] p-4 flex flex-col items-center text-center gap-3">
+                        <div className="relative w-14 h-14">
+                          <Image src="/giragon1.png" alt="The Giragon" fill className="object-contain" />
+                        </div>
+                        <div>
+                          <span className="block font-serif text-lg text-[#dcc57b]">The Giragon</span>
+                          <span className="block font-mono text-[10px] tracking-[0.2em] text-[#E5E4E2]/45 uppercase mt-1">
+                            Guardian Totem
+                          </span>
+                        </div>
                       </div>
-                      <div className="border border-[#E5E4E2]/5 p-3 text-center">
-                        <span className="block font-serif text-lg text-[#B76E79]">SP Crest</span>
-                        <span className="block font-mono text-[7px] text-[#E5E4E2]/30 mt-1">THE SOVEREIGNTY</span>
+                      <div className="border border-[#E5E4E2]/10 bg-[#080808] p-4 flex flex-col items-center text-center gap-3">
+                        <div className="relative w-14 h-14">
+                          <Image src="/spsh1.png" alt="SP Crest" fill className="object-contain" />
+                        </div>
+                        <div>
+                          <span className="block font-serif text-lg text-[#B76E79]">SP Crest</span>
+                          <span className="block font-mono text-[10px] tracking-[0.2em] text-[#E5E4E2]/45 uppercase mt-1">
+                            House Seal
+                          </span>
+                        </div>
                       </div>
-                      <div className="border border-[#E5E4E2]/5 p-3 text-center">
-                        <span className="block font-serif text-lg text-[#E5E4E2]">Wordmark</span>
-                        <span className="block font-mono text-[7px] text-[#E5E4E2]/30 mt-1">THE LEDGER</span>
+                      <div className="border border-[#E5E4E2]/10 bg-[#080808] p-4 flex flex-col items-center justify-center text-center gap-3">
+                        <span className="font-serif italic text-xl tracking-[0.12em] text-[#E5E4E2] h-14 flex items-center">
+                          KingShadP
+                        </span>
+                        <div>
+                          <span className="block font-serif text-lg text-[#E5E4E2]">Wordmark</span>
+                          <span className="block font-mono text-[10px] tracking-[0.2em] text-[#E5E4E2]/45 uppercase mt-1">
+                            Official Ledger
+                          </span>
+                        </div>
                       </div>
                     </div>
                   )}
                 </div>
 
-                {/* Metadata Ledger */}
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-12 border-t border-[#E5E4E2]/10">
+                {/* Metadata Strip */}
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 pt-8 border-t border-[#E5E4E2]/10">
                   {PHILOSOPHIES[activeTab].metadata.map((meta, i) => (
                     <div key={i} className="flex flex-col gap-1">
-                      <span className="font-mono text-[8px] uppercase tracking-[0.3em] text-[#E5E4E2]/30">{meta.label}</span>
-                      <span className="font-sans text-xs tracking-wider text-[#dcc57b] uppercase">{meta.value}</span>
+                      <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#E5E4E2]/40">
+                        {meta.label}
+                      </span>
+                      <span className="font-sans text-sm text-[#dcc57b]">{meta.value}</span>
                     </div>
                   ))}
                 </div>
-
               </motion.div>
             </AnimatePresence>
           </div>
-
         </div>
-
       </div>
     </section>
   );
